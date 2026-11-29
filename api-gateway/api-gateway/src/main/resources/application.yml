@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: API-GATEWAY
+
+  boot:
+    admin:
+      client:
+        url: http://localhost:9090   # ✅ Admin Server URL
+
+  cloud:
+    gateway:
+      routes:
+
+        # PUBLIC
+        - id: auth-service
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/auth/**
+
+        # PROTECTED
+        - id: customer-service
+          uri: lb://CUSTOMER-SERVICE
+          predicates:
+            - Path=/api/customers/**
+          filters:
+            - AuthenticationFilter
+
+        - id: agency-service
+          uri: lb://AGENCY-SERVICE
+          predicates:
+            - Path=/api/agencies/**
+          filters:
+            - AuthenticationFilter
+
+        - id: package-service
+          uri: lb://PACKAGE-SERVICE
+          predicates:
+            - Path=/api/packages/**
+          filters:
+            - AuthenticationFilter
+
+        - id: booking-service
+          uri: lb://BOOKING-SERVICE
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - AuthenticationFilter
+
+        - id: payment-service
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - AuthenticationFilter
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+  instance:
+    prefer-ip-address: true 
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"   
+
+  endpoint:
+    health:
+      show-details: always  
